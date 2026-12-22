@@ -34,7 +34,11 @@ export function explainOrder(round, nameA, nameB) { // why this order was won or
   const cost = RULES.costPerUnit * size;
   const name = { A: nameA, B: nameB };
   const reasons = [sideReason(nameA, A, round), sideReason(nameB, B, round)].filter(Boolean);
-  if (!winner) return { headline: 'Nobody wins', math: 'No valid bid', text: reasons.join(' ') };
+  if (!winner) {
+    // A bid must be above cost and within the ceiling; a big order can leave no such number.
+    const impossible = cost >= round.maxPrice ? ` No bid can be valid: the cost is ${cost}, the ceiling ${round.maxPrice}.` : '';
+    return { headline: 'Nobody wins', math: 'No valid bid', text: reasons.join(' ') + impossible };
+  }
 
   const loser = winner === 'A' ? 'B' : 'A';
   const bid = round[winner].bid;

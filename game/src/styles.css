@@ -65,7 +65,7 @@ main { padding: 12px 20px 20px; }
 .player .score { grid-row: span 2; font-size: 100px; font-weight: 700; line-height: .95; min-width: 118px; text-align: center; }
 .player .who { display: flex; justify-content: space-between; align-items: center; }
 .player select { font-size: 40px; font-weight: 700; max-width: 240px; margin-left: -4px; }
-.player .seat { font-size: 24px; background: #fff; color: var(--deep); border-radius: 4px; padding: 2px 10px; }
+.player .seat { white-space: nowrap; font-size: 24px; background: #fff; color: var(--deep); border-radius: 4px; padding: 2px 10px; }
 .capacity { font-size: 24px; }
 .capacity b { font-size: 30px; }
 .cells { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; margin-top: 2px; }
@@ -127,7 +127,7 @@ main { padding: 12px 20px 20px; }
 .bidcard strong { font-size: 176px; line-height: .95; }
 .bidcard .passed { font-size: 104px; line-height: 1.6; }
 .bidcard span { grid-column: 1 / -1; font-size: 46px; line-height: 1.1; }
-.bidcard .stamp { position: absolute; left: 318px; right: auto; top: 16px; font-size: 44px; font-style: normal; line-height: 1.1; transform: rotate(-3deg); }
+.bidcard .stamp { position: absolute; left: 292px; right: auto; top: 14px; font-size: 44px; font-style: normal; line-height: 1.1; transform: rotate(-3deg); }
 .reason { display: flex; justify-content: space-between; align-items: center; gap: 24px; background: var(--label); color: var(--win); border-radius: 6px; padding: 4px 22px; min-height: 104px; }
 .reason b { font-size: 76px; line-height: 1; }
 .reason strong { font-size: 72px; white-space: nowrap; line-height: 1; }
@@ -152,7 +152,7 @@ main { padding: 12px 20px 20px; }
 /* leaderboard */
 .titlebar { display: flex; align-items: center; gap: 18px; min-height: 66px; }
 .titlebar h2 { font-size: 58px; white-space: nowrap; }
-.titlebar p { flex: 1; font-size: 25px; }
+.titlebar p { flex: 1; font-size: 46px; white-space: nowrap; }
 .titlebar input { width: 74px; border-bottom: 3px solid var(--ink); font-size: 30px; font-weight: 700; }
 .standings { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 56px; line-height: 1; }
 .standings th, .standings td { padding: 8px 14px; text-align: right; border-bottom: 2px solid var(--rule); height: 76px; font-weight: 400; }
@@ -184,7 +184,7 @@ main { padding: 12px 20px 20px; }
 .version.delta { background: none; border: 5px solid var(--ink); padding: 7px 17px; }
 .split { display: grid; grid-template-columns: 1fr 402px; gap: 14px; height: 376px; }
 .changes { padding: 14px 16px 0; display: flex; flex-direction: column; overflow: hidden; }
-.changes h3 { font-size: 56px; padding-bottom: 8px; border-bottom: 5px solid var(--ink); }
+.changes h3 { white-space: nowrap; font-size: 56px; padding-bottom: 8px; border-bottom: 5px solid var(--ink); }
 .changes ol { list-style: none; padding: 0; overflow: auto; flex: 1; }
 .changes li { display: flex; border-bottom: 2px solid var(--rule); font-size: 46px; line-height: 1; }
 .changes li button:first-child { flex: 1; display: grid; grid-template-columns: 118px 124px 132px 1fr; gap: 12px; padding: 12px 0; text-align: left; white-space: nowrap; }
@@ -229,6 +229,16 @@ main { padding: 12px 20px 20px; }
   .table .order { grid-column: 1 / -1; order: -1; gap: 8px; }
   .envelope { min-height: 280px; }
   .slip strong { font-size: 110px; }
+  .slip .passed { font-size: 60px; }
+  .pocket { text-align: center; }
+  .pocket b { font-size: 34px; }
+  .pocket span { font-size: 20px; }
+  .envelope .stamp { top: auto; bottom: 112px; font-size: 28px; }
+  .player .who { flex-wrap: wrap; }
+  .bidcard { grid-template-columns: 1fr; }
+  .bidcard strong { font-size: 100px; }
+  .bidcard .stamp { left: auto; right: 20px; }
+  .titlebar p { font-size: 26px; }
   .setup, .titlebar, .foot, .which, .plates, .reason { flex-wrap: wrap; height: auto; }
   .strip { grid-template-columns: repeat(10, 1fr); }
   .replay .cell:nth-child(31) { margin-left: 0; }
