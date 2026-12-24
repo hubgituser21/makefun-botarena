@@ -289,7 +289,7 @@ function store() {
 // ---- start: the address holds the screen, bots, seed and step; ?shot= names one of the README's four ----
 
 const shots = {
-  arena: { view: 'arena', a: 'taktik-v2', b: 'kolibri', seed: 9449, step: 14 },
+  arena: { view: 'arena', a: 'taktik-v2', b: 'kolibri', seed: 9449, step: 52 },
   replay: { view: 'replay', a: 'taktik-v2', b: 'kolibri', seed: 9449, step: 45 },
   leaderboard: { view: 'leaderboard' },
   compare: { view: 'versions' },

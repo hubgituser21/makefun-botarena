@@ -1,7 +1,7 @@
 // Checks the duel rules with a second referee that shares no code with the engine.
 //   node tools/check-rules.mjs [first seed] [last seed]
 import { builtInBots, findBuiltInBot } from '../game/src/built-in-bots.js';
-import { playDuel, dealOrders, explainOrder } from '../game/src/duel-engine.js';
+import { bidsThatWin, dealOrders, explainMissedWin, explainOrder, playDuel } from '../game/src/duel-engine.js';
 import { exportDuelLog, importDuelLog } from '../game/src/duel-log-json.js';
 import { playRoundRobin } from '../game/src/round-robin.js';
 import { compareVersions } from '../game/src/version-compare.js';
@@ -63,6 +63,26 @@ function secondReferee(log, where) {
       check(r[s].capacityLeft === left[s] && left[s] >= 0, `${at}: capacity`);
       check(r[s].score === total[s], `${at}: running score`);
     }
+    // Try every bid a losing side could have made and compare with what the replay says it needed.
+    const could = {};
+    for (const s of ['A', 'B']) {
+      if (winner === s) continue;
+      const rival = s === 'A' ? 'B' : 'A';
+      const wins = [];
+      for (let bid = 0; bid <= 30; bid++) {
+        const valid = bid > 3 * o.size && bid <= o.maxPrice && o.size <= left[s];
+        if (valid && (winner === null || bid < r[rival].bid || (bid === r[rival].bid && r.seat1 === s))) wins.push(bid);
+      }
+      could[s] = wins;
+      const said = bidsThatWin(r, s);
+      check(wins.length === 0 ? said === null : said.low === wins[0] && said.high === wins.at(-1) && wins.length === said.high - said.low + 1, `${at}: bids that win for ${s}`);
+    }
+    const missed = explainMissedWin(r, 'Ann', 'Bob');
+    const able = Object.keys(could).filter((s) => could[s].length);
+    const kind = winner ? (able.length ? 'needed a bid of' : 'could not win') : able.length ? 'would have won with' : /^(No bid could win|Neither bot had)/.exec(missed)?.[0];
+    check(kind && missed.includes(kind), `${at}: ${missed}`);
+    if (able.length) check(missed.includes(could[able[0]].length === 1 ? `exactly ${could[able[0]][0]}` : `${could[able[0]][0]} to ${could[able[0]].at(-1)}`) && (winner || missed.startsWith(able.length === 2 ? 'Either bot' : able[0] === 'A' ? 'Ann' : 'Bob')), `${at}: ${missed}`);
+    seen[`why: ${kind}`] = (seen[`why: ${kind}`] ?? 0) + 1;
     const why = explainOrder(r, 'Ann', 'Bob');
     if (winner) check(why.math === `${r[winner].bid} − ${3 * o.size} = +${points}` && why.text.includes(winner === 'A' ? 'Ann earns' : 'Bob earns'), `${at}: explanation`);
     else check(why.headline === 'Nobody wins', `${at}: explanation`);
@@ -122,6 +142,10 @@ for (const c of compared.changedOrders) {
   check(at(v1).order === c.order && at(v2).game === c.game, 'changed order points at its round');
   swing += c.swing;
 }
+compared.byRival.forEach((pair, i) => {
+  const sum = (bot) => seeds.reduce((total, seed) => total + playDuel(seed, bot, rivals[i]).score.A, 0);
+  check(pair.rival === rivals[i].id && pair.x.averageScore === sum(v1) / 10 && pair.y.averageScore === sum(v2) / 10, 'average against one rival');
+});
 check(compared.y.scored - compared.x.scored === swing, 'changed orders account for the whole score difference');
 check(compareVersions(v1, v1, rivals, seeds).changedOrders.length === 0, 'a version equals itself');
 

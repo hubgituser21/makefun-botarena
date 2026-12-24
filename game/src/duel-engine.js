@@ -45,8 +45,8 @@ export function explainOrder(round, nameA, nameB) { // why this order was won or
   const math = `${bid} − ${cost} = +${bid - cost}`;
   const earns = `${name[winner]} earns ${bid} − ${cost} = ${bid - cost}.`;
   if (round[loser].status !== 'valid') {
-    const how = round[loser].status === 'pass' ? 'unopposed' : 'on an invalid bid';
-    return { headline: `${name[winner]} wins ${how}`, math, text: `${reasons.join(' ')} ${earns}` };
+    const how = round[loser].status === 'pass' ? ' unopposed' : ': rival bid invalid';
+    return { headline: `${name[winner]} wins${how}`, math, text: `${reasons.join(' ')} ${earns}` };
   }
   const gap = round[loser].bid - bid;
   const bids = `${name[winner]} bid ${bid}, ${name[loser]} bid ${round[loser].bid}`;
@@ -119,16 +119,47 @@ export function refereeDuel(seed, botA, botB, seatPlayer) {
   return log;
 }
 
+const unitsLeft = (n) => `${n} unit${n === 1 ? '' : 's'} left`;
+
 function sideReason(name, side, round) {
   const cost = RULES.costPerUnit * round.size;
   switch (side.status) {
     case 'valid': return '';
-    case 'pass': return `${name} passed${round.size > side.capacityLeft ? ` (${side.capacityLeft} units left, order needs ${round.size})` : ''}.`;
+    case 'pass': return `${name} passed${round.size > side.capacityLeft ? ` (${unitsLeft(side.capacityLeft)}, order needs ${round.size})` : ''}.`;
     case 'not-above-cost': return `${name} bid ${side.bid}: invalid, must be above the cost of ${cost}.`;
     case 'above-ceiling': return `${name} bid ${side.bid}: invalid, over the ceiling of ${round.maxPrice}.`;
-    case 'no-capacity': return `${name} bid ${side.bid}: invalid, order needs ${round.size} units and ${side.capacityLeft} are left.`;
+    case 'no-capacity': return `${name} bid ${side.bid}: invalid, ${unitsLeft(side.capacityLeft)}, order needs ${round.size}.`;
     case 'not-whole': return `${name} bid ${side.bid}: invalid, not a whole number.`;
     case 'not-a-number': return `${name} returned ${side.note}: invalid, not a number.`;
     default: return `${name} crashed (${side.note}): counted as an invalid bid.`;
   }
+}
+
+/** The bids with which `side` takes this order while its rival's bid stays the same, or null if no bid does. */
+export function bidsThatWin(round, side) {
+  const rival = round[side === 'A' ? 'B' : 'A'];
+  const capacity = round[side].capacityLeft + (round.winner === side ? round.size : 0);
+  const low = RULES.costPerUnit * round.size + 1;
+  // Seat 1 may match the rival's bid; seat 2 has to go below it.
+  const high = rival.status === 'valid' ? rival.bid - (round.seat1 === side ? 0 : 1) : round.maxPrice;
+  return round.size <= capacity && low <= high ? { low, high } : null;
+}
+
+/** One line for the side that lost: which bids would have won, or why none could. */
+export function explainMissedWin(round, nameA, nameB) {
+  const { winner, size, maxPrice } = round;
+  const name = { A: nameA, B: nameB };
+  const range = ({ low, high }) => (low === high ? `exactly ${low}` : `${low} to ${high}`);
+  if (winner) {
+    const loser = winner === 'A' ? 'B' : 'A';
+    const bids = bidsThatWin(round, loser);
+    if (bids) return `${name[loser]} needed a bid of ${range(bids)}`;
+    const left = round[loser].capacityLeft;
+    if (left < size) return `${name[loser]} could not win: ${unitsLeft(left)}, needs ${size}`;
+    return `${name[loser]} could not win: no bid below ${round[winner].bid} is valid`;
+  }
+  if (RULES.costPerUnit * size >= maxPrice) return `No bid could win: cost ${RULES.costPerUnit * size}, ceiling ${maxPrice}`;
+  const able = ['A', 'B'].filter((side) => bidsThatWin(round, side));
+  if (able.length === 0) return `Neither bot had ${size} units left`;
+  return `${able.length === 2 ? 'Either bot' : name[able[0]]} would have won with ${range(bidsThatWin(round, able[0]))}`;
 }

@@ -6,7 +6,7 @@
 
 BotArena: sealed-bid delivery duels between autonomous bots. Same seed, same duel, every loss explained.
 
-![The arena: both envelopes open on order 14](screenshots/01-arena.png)
+![The arena: both envelopes open on order 22 of game 2, with the lead after every order below](screenshots/01-arena.png)
 
 ## Run it
 
@@ -32,10 +32,10 @@ double-click.) The app uses no library, no external font and no network request.
 
 | Screen | What it does |
 |---|---|
-| Arena | Pick two bots and a seed, then play, pause and step. Both envelopes open together. |
-| Replay | Reopen a duel from its seed, jump to any order, and read why it was won or lost. "Next loss" walks through a bot's losses. |
-| Leaderboard | Round-robin of the built-in bots with league points, average score and head-to-head results. |
-| Versions | Two versions of a bot against the same three rivals on the same seeds, with every order that changed. |
+| Arena | Pick two bots and a seed, then play, pause and step. Both envelopes open together. The timeline shows who led after each of the 60 orders. |
+| Replay | Reopen a duel from its seed, jump to any order, and read why it was won or lost and which bids would have won it instead. "Next loss" walks through a bot's losses. |
+| Leaderboard | Round-robin of the built-in bots with league points, average score and wins against every other bot. Click a result to replay it. |
+| Versions | Two versions of a bot against the same three rivals on the same seeds: the average, the change against each rival, and every order that went up or down. Click a result to replay it. |
 | Developer | The bot interface, an editor for your own bot, and JSON export and import of duel logs. |
 
 Keys: `1` to `5` switch screens, `Space` plays, the arrow keys step, `Home` and `End` jump.

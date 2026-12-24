@@ -7,17 +7,20 @@ function compareVersions(botX, botY, rivals, seeds) {
   const x = emptyRecord();
   const y = emptyRecord();
   const changedOrders = [];
+  const byRival = rivals.map((rival) => ({ rival: rival.id, x: emptyRecord(), y: emptyRecord() }));
   for (const seed of seeds) {
-    for (const rival of rivals) {
+    for (const [i, rival] of rivals.entries()) {
       const logX = playDuel(seed, botX, rival);
       const logY = playDuel(seed, botY, rival);
       addDuel(x, logX);
       addDuel(y, logY);
+      addDuel(byRival[i].x, logX);
+      addDuel(byRival[i].y, logY);
       changedOrders.push(...ordersThatChanged(logX, logY).map((change) => ({ seed, rival: rival.id, ...change })));
     }
   }
-  for (const record of [x, y]) record.averageScore = record.scored / record.duels;
-  return { x, y, difference: y.averageScore - x.averageScore, changedOrders };
+  for (const record of [x, y, ...byRival.flatMap((pair) => [pair.x, pair.y])]) record.averageScore = record.scored / record.duels;
+  return { x, y, difference: y.averageScore - x.averageScore, changedOrders, byRival };
 }
 
 /** An order changed when its winner, or the points the compared bot (always side A) took from it, differ. */
