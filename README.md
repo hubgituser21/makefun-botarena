@@ -77,7 +77,8 @@ the leaderboard.
 
 `playDuel(seed, botA, botB)` in `game/src/duel-engine.js` uses no clock and no `Math.random`. The duel log has one canonical
 text, and its 32-bit hash is shown as 8 hex digits. Importing a log deals the orders again from the seed, referees every
-recorded bid again and compares the hash; if both bots are built in, they also play the seed again.
+recorded bid again and compares the hash; if both bots are built in, they also play the seed again. Replay does the
+same for every duel it opens before it shows "verified".
 
 ```sh
 node tools/check-rules.mjs 1 500   # a second referee checks every rule on seeds 1 to 500

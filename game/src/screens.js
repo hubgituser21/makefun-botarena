@@ -133,7 +133,7 @@ function arenaScreen(state) {
   const bandColour = !open ? '' : over ? `win${log.result === 'draw' ? 'none' : log.result}` : `win${round.winner ?? 'none'}`;
   const verdict = over
     ? `<b>${log.result === 'draw' ? `Duel drawn, ${A} each` : `${escapeHtml(names[log.result === 'A' ? 0 : 1])} wins the duel ${Math.max(A, B)} to ${Math.min(A, B)}`}</b><span>Last order: ${escapeHtml(why.text)}</span>`
-    : open ? `<b>${escapeHtml(why.headline)}</b><span>${escapeHtml(why.text)}</span>`
+    : open ? `<b>${escapeHtml(why.headline)}<em>${escapeHtml(explainMissedWin(round, ...names))}</em></b><span>${escapeHtml(why.text)}</span>`
       : '<b>Both bids are sealed</b><span>They open together. The lowest valid bid wins; seat 1 wins equal bids.</span>';
 
   return `<div class="arena">
@@ -195,6 +195,7 @@ function replayScreen(state) {
       <label>Seed ${numberInput('seed', log.seed, 'Seed')}</label>
       <span class="final">Final <b class="sideA">${log.score.A}</b>:<b class="sideB">${log.score.B}</b></span>
       <span class="hash">Hash <b>${log.hash}</b></span>
+      <span class="verified" title="${escapeHtml(state.replayCheck)}">✓ verified</span>
     </div>
     <h2 class="which"><b>Order ${round.order}/30</b> Game ${round.game} <span>${plural(round.size, 'unit')}, max ${round.maxPrice}</span></h2>
     <div class="bids">${card('A')}${card('B')}</div>
@@ -233,7 +234,7 @@ function leaderboardScreen(state) {
     <td>${row.wins}</td><td>${row.draws}</td><td>${row.losses}</td><td class="points">${row.leaguePoints}</td><td>${row.averageScore.toFixed(1)}</td>${bots.map((rival) => versus(row.bot, rival)).join('')}</tr>`).join('');
   return `<div class="league">
     <div class="titlebar"><h2>Round-robin</h2>
-      <p>Both seats. Win 3, draw 1.</p>
+      <p>${plural(pairs.length * count, 'duel')}, both seats. Win 3, draw 1.</p>
       <label>First seed ${numberInput('leagueFrom', from, 'First seed')}</label><label>Seeds ${numberInput('leagueCount', count, 'Number of seeds', 100)}</label></div>
     <div class="wide"><table class="label standings"><thead><tr><th></th><th>Bot</th><th>W</th><th>D</th><th>L</th><th>Pts</th><th>Avg</th>${bots.map((bot, i) => `<th title="Against ${escapeHtml(bot.name)}"><small>v</small>${i + 1}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
     <p class="key">Right: wins out of ${count} against each rank. <i class="ahead"></i> won more <i class="even"></i> even <i class="behind"></i> lost more. Click one to replay it.</p>
@@ -254,7 +255,7 @@ function versionsScreen(state) {
   /** The same order under both versions; each result opens that version's duel at that order. */
   const changeRow = (c) => {
     const result = (id, { outcome, points }) => `<button data-action="open-change" data-bot="${escapeHtml(id)}" data-rival="${c.rival}" data-seed="${c.seed}" data-step="${c.index + 1}" title="Replay this order with ${escapeHtml(botName(id))}">${outcome === 'won' ? `<b>won ${points}</b>` : outcome === 'lost' ? 'lost' : 'nobody'}</button>`;
-    return `<li><div>${result(setup.X, c.before)} → ${result(setup.Y, c.after)}</div><span>${escapeHtml(botName(c.rival))}, seed ${c.seed}, game ${c.game}, order ${c.order}</span></li>`;
+    return `<li title="Game ${c.game}, order ${c.order} against ${escapeHtml(botName(c.rival))} on seed ${c.seed}"><span>${escapeHtml(botName(c.rival))}, seed ${c.seed}, G${c.game} #${c.order}</span><div>${result(setup.X, c.before)} → ${result(setup.Y, c.after)}</div></li>`;
   };
   const changeList = (title, direction) => {
     const list = changedOrders.filter((c) => c.swing * direction > 0).sort((p, q) => direction * (q.swing - p.swing));

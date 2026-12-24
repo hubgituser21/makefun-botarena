@@ -54,8 +54,14 @@ async function openDuel({ botA = state.log.botA, botB = state.log.botB, seed = s
   }
 }
 
-function showLog(log, step, view) {
+/** Opens a log only after writing it out, reading it back and refereeing every bid again. */
+function openLog(log) {
+  state.replayCheck = importDuelLog(exportDuelLog(log), findBuiltInBot).check;
   state.log = log;
+}
+
+function showLog(log, step, view) {
+  openLog(log);
   show(view, { step, sealed: step === 0, justOpened: false });
 }
 
@@ -148,7 +154,7 @@ async function tryBot(slot) {
     const invalid = log.rounds.filter((r) => r.A.status !== 'valid' && r.A.status !== 'pass');
     const { A, B } = log.score;
     state.sources = sources;
-    state.log = log;
+    openLog(log);
     Object.assign(state, { step: 1, sealed: false, comparison: null });
     if (slot !== 'my-bot' && state.versions.rivals.concat(state.versions.X, state.versions.Y).every((id) => id !== slot)) {
       state.versions = { ...state.versions, [slot === 'my-bot-v1' ? 'X' : 'Y']: slot };
@@ -174,7 +180,6 @@ function importText(text) {
     const { log, check } = importDuelLog(text, findBuiltInBot);
     pause();
     latestRun++;
-    state.log = log;
     state.notice = { kind: 'good', text: `Imported seed ${log.seed}, hash ${log.hash}. ${check}` };
     showLog(log, 1, state.view === 'developer' ? 'developer' : 'replay');
   } catch (error) {
@@ -296,7 +301,7 @@ const shots = {
 };
 const query = new URLSearchParams(location.search);
 const start = { ...shots.arena, step: 0, ...Object.fromEntries(query), ...shots[query.get('shot')] };
-state.log = runTask({ kind: 'duel', seed: 1, botA: 'taktik-v2', botB: 'geduld' }, findBuiltInBot);
+openLog(runTask({ kind: 'duel', seed: 1, botA: 'taktik-v2', botB: 'geduld' }, findBuiltInBot));
 openDuel({
   botA: start.a,
   botB: start.b,
