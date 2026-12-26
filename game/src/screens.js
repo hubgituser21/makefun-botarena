@@ -12,6 +12,9 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // ---- shared parts ----
 
+/** Two sealed envelopes, one for each bot. */
+export const logo = '<svg viewBox="0 0 50 34" aria-hidden="true"><g class="sideB"><path class="back" d="M16 2h32v22H16z"/><path d="M16 2l16 12L48 2"/></g><g class="sideA"><path class="back" d="M2 10h32v22H2z"/><path d="M2 10l16 12 16-12"/></g></svg>';
+
 function botSelect(id, value, state, label) {
   const ids = [...builtInBots.map((bot) => bot.id), ...Object.keys(state.sources)];
   if (!ids.includes(value)) ids.push(value);
@@ -89,8 +92,13 @@ const statusText = (side, round) => ({
   'bot-error': 'Invalid: the bot crashed',
 }[side.status]);
 
-const bidText = (side) => (side.status === 'pass' ? 'PASS' : side.bid === null ? 'ERR' : String(side.bid));
-const bidClass = (side) => (side.status === 'pass' ? 'passed' : side.status === 'valid' ? '' : 'invalid');
+function bidText(side) {
+  if (side.status === 'pass') return 'PASS';
+  if (side.bid === null) return 'ERR';
+  const text = String(side.bid);
+  return text.length > 5 ? `${text.slice(0, 4)}…` : text; // the reason line has the whole number
+}
+const bidClass = (side) => `${side.status === 'pass' ? 'passed' : side.status === 'valid' ? '' : 'invalid'}${bidText(side).length > 2 ? ' long' : ''}`;
 
 // ---- 1. arena ----
 
@@ -122,7 +130,7 @@ function arenaScreen(state) {
     return `<section class="envelope side${s} ${open ? 'open' : 'sealed'}${won ? ' won' : ''}${state.justOpened ? ' opening' : ''}">
       <div class="flap"></div>
       <div class="slip">${open ? `<strong class="${bidClass(side)}">${bidText(side)}</strong>` : ''}</div>
-      <div class="pocket"><b>${escapeHtml(names[s === 'A' ? 0 : 1])}</b><span>${open ? statusText(side, round) : 'Sealed bid'}</span></div>
+      <div class="pocket">${botStamp(s === 'A' ? log.botA : log.botB)}<b>${escapeHtml(names[s === 'A' ? 0 : 1])}</b><span>${open ? statusText(side, round) : 'Sealed bid'}</span></div>
       ${open ? '' : '<div class="seal">?</div>'}
       ${won ? '<div class="stamp">Wins</div>' : ''}
     </section>`;
@@ -140,7 +148,7 @@ function arenaScreen(state) {
     <div class="setup label">
       <label>Seed ${numberInput('seed', log.seed, 'Seed')}</label>
       <button data-action="next-seed">Next seed</button>
-      <span class="hash">Log hash <b>${log.hash}</b></span>
+      <span class="hash">Hash <b>${log.hash}</b> <span class="verified" title="${escapeHtml(state.replayCheck)}">✓ verified</span></span>
       <b>Game ${round.game}</b>
       ${playerControls(state)}
     </div>
@@ -174,7 +182,7 @@ function replayScreen(state) {
   const card = (s) => {
     const side = round[s];
     return `<section class="bidcard side${s}${round.winner === s ? ' won' : ''}">
-      ${botSelect(`bot${s}`, s === 'A' ? log.botA : log.botB, state, `Bot ${s}`)}
+      ${botStamp(s === 'A' ? log.botA : log.botB)}${botSelect(`bot${s}`, s === 'A' ? log.botA : log.botB, state, `Bot ${s}`)}
       <strong class="${bidClass(side)}">${bidText(side)}</strong>
       <span>Seat ${round.seat1 === s ? 1 : 2} · ${plural(side.capacityLeft, 'unit')} left · ${side.score} pts</span>
       ${round.winner === s ? '<em class="stamp">Wins</em>' : ''}
@@ -230,15 +238,15 @@ function leaderboardScreen(state) {
     const record = `${escapeHtml(bot.name)} against ${escapeHtml(rival.name)}: ${plural(won, 'win')}, ${plural(pair.draws, 'draw')}, ${lost} lost`;
     return `<td class="${won > lost ? 'ahead' : won < lost ? 'behind' : 'even'}"><button data-action="open-duel" data-a="${bot.id}" data-b="${rival.id}" data-seed="${from}" title="${record}. Open their duel on seed ${from}">${won}</button></td>`;
   };
-  const rows = table.map((row, i) => `<tr${i === 0 ? ' class="leader"' : ''}><td>${i + 1}</td><th title="${escapeHtml(row.bot.style)}">${escapeHtml(row.bot.name)}</th>
+  const rows = table.map((row, i) => `<tr${i === 0 ? ' class="leader"' : ''}><td>${i + 1}</td><td class="mark">${botStamp(row.bot.id)}</td><th title="${escapeHtml(row.bot.style)}">${escapeHtml(row.bot.name)}</th>
     <td>${row.wins}</td><td>${row.draws}</td><td>${row.losses}</td><td class="points">${row.leaguePoints}</td><td>${row.averageScore.toFixed(1)}</td>${bots.map((rival) => versus(row.bot, rival)).join('')}</tr>`).join('');
   return `<div class="league">
     <div class="titlebar"><h2>Round-robin</h2>
       <p>${plural(pairs.length * count, 'duel')}, both seats. Win 3, draw 1.</p>
       <label>First seed ${numberInput('leagueFrom', from, 'First seed')}</label><label>Seeds ${numberInput('leagueCount', count, 'Number of seeds', 100)}</label></div>
-    <div class="wide"><table class="label standings"><thead><tr><th></th><th>Bot</th><th>W</th><th>D</th><th>L</th><th>Pts</th><th>Avg</th>${bots.map((bot, i) => `<th title="Against ${escapeHtml(bot.name)}"><small>v</small>${i + 1}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="wide"><table class="label standings"><thead><tr><th></th><th></th><th>Bot</th><th>W</th><th>D</th><th>L</th><th>Pts</th><th>Avg</th>${bots.map((bot, i) => `<th title="Against ${escapeHtml(bot.name)}"><small>v</small>${i + 1}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
     <p class="key">Right: wins out of ${count} against each rank. <i class="ahead"></i> won more <i class="even"></i> even <i class="behind"></i> lost more. Click one to replay it.</p>
-    <section class="label more"><h3>How they play</h3><dl class="styles">${bots.map((bot) => `<dt>${escapeHtml(bot.name)}</dt><dd>${escapeHtml(bot.style)}</dd>`).join('')}</dl></section>
+    <section class="label more"><h3>How they play</h3><dl class="styles">${bots.map((bot) => `<dt>${botStamp(bot.id)}${escapeHtml(bot.name)}</dt><dd>${escapeHtml(bot.style)}</dd>`).join('')}</dl></section>
   </div>`;
 }
 
@@ -247,7 +255,7 @@ function leaderboardScreen(state) {
 function versionsScreen(state) {
   const { x, y, difference, changedOrders, byRival } = state.comparison;
   const setup = state.versions;
-  const versionRow = (key, record) => `<tr class="version ${key}"><th>${botSelect(`version${key}`, setup[key], state, `Version ${key}`)}</th>
+  const versionRow = (key, record) => `<tr class="version ${key}"><th>${botStamp(setup[key])}${botSelect(`version${key}`, setup[key], state, `Version ${key}`)}</th>
       <td class="average">${record.averageScore.toFixed(1)}</td>${byRival.map((pair) => `<td>${pair[key.toLowerCase()].averageScore.toFixed(1)}</td>`).join('')}
       <td>${record.wins}-${record.draws}-${record.losses}</td></tr>`;
   const moreWins = y.wins - x.wins;
@@ -311,4 +319,36 @@ function developerScreen(state) {
         <p>Import referees every bid again and compares the hash.</p></section>
     </aside>
   </div>`;
+}
+
+// ---- postage stamps ----
+
+/** Every bot posts its bids under its own postage stamp. Drawn on a 24 by 24 grid: `ink` fills, `cut` cuts back out. */
+const drawings = {
+  sprint: '<path class="ink" d="M8 3h7l7 9-7 9H8l7-9z"/><path class="line" d="M3 7h5M1 12h8M3 17h5"/>',
+  marge: '<path class="ink" d="M6 3h12l5 7-11 12L1 10z"/><path class="cut" d="M1 10h22M8 10l4 12 4-12-4-7z"/>',
+  'taktik-v1': rook(1),
+  'taktik-v2': rook(2),
+  'zufall-fix': `<rect class="ink" x="2" y="2" width="20" height="20" rx="4"/>${[[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]].map(([x, y]) => `<circle class="hole" cx="${x}" cy="${y}" r="2.2"/>`).join('')}`,
+  kolibri: '<path class="line thin" d="M0 8.5 9 9"/><path class="ink" d="M7 9c1-4 6-4 7-1 1 5 4 8 9 14-8-1-14-4-15-10z"/><path class="ink" d="M13 9c0-5 4-8 10-8 0 6-2 10-7 11z"/><circle class="hole" cx="10.3" cy="8.4" r="1"/>',
+  geduld: '<path class="ink" d="M4 1h16v4H4zM4 19h16v4H4zM6 5h12c0 4-3 5-4 7 1 2 4 3 4 7H6c0-4 3-5 4-7-1-2-4-3-4-7z"/><path class="cut" d="M9 8h6M9 18.5h6"/>',
+  konter: '<path class="line" d="M2 2l14 14M22 2 8 16M5 13l6 6M19 13l-6 6M8 16l-5 5M16 16l5 5"/>',
+  pendel: '<path class="line" d="M4 2h16"/><path class="line thin" d="M12 2 6 16M12 2l6 14"/><circle class="ink" cx="5.5" cy="17.5" r="4.8"/><circle class="ring" cx="18.5" cy="17.5" r="3.8"/>',
+  kalkuel: '<path class="line" d="M2 6.5h8M6 2.5v8M14 6.5h8M3 14.5l6 6M9 14.5l-6 6M14 15h8M14 20h8"/>',
+};
+const ownBot = '<path class="line" d="M9 2C5 2 6 6 6 9c0 2-1 3-3 3 2 0 3 1 3 3 0 3-1 7 3 7M15 2c4 0 3 4 3 7 0 2 1 3 3 3-2 0-3 1-3 3 0 3 1 7-3 7"/>';
+
+function botStamp(id) {
+  return `<svg class="postage" viewBox="0 0 36 42" aria-hidden="true"><path class="paper" d="${perforated(36, 42)}"/><rect class="field" x="3.5" y="3.5" width="29" height="35"/><g transform="translate(6 9)">${drawings[id] ?? ownBot}</g></svg>`;
+}
+
+/** A chess rook with the version number on it. */
+function rook(version) {
+  return `<path class="ink" d="M3 1h4.5v3h2.5V1h4v3h2.5V1H21v7l-2 2v8l2 2v3H3v-3l2-2v-8L3 8z"/><text class="hole" x="12" y="19" text-anchor="middle">${version}</text>`;
+}
+
+/** The outline of a stamp: a half circle bitten out every 3 units along each edge. */
+function perforated(width, height) {
+  const bites = (length, dx, dy) => `l${dx * 0.75} ${dy * 0.75}a.75 .75 0 0 0 ${dx * 1.5} ${dy * 1.5}l${dx * 0.75} ${dy * 0.75}`.repeat(length / 3);
+  return `M0 0${bites(width, 1, 0)}${bites(height, 0, 1)}${bites(width, -1, 0)}${bites(height, 0, -1)}z`;
 }

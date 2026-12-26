@@ -45,7 +45,7 @@ export function explainOrder(round, nameA, nameB) { // why this order was won or
   const math = `${bid} − ${cost} = +${bid - cost}`;
   const earns = `${name[winner]} earns ${bid} − ${cost} = ${bid - cost}.`;
   if (round[loser].status !== 'valid') {
-    const how = round[loser].status === 'pass' ? ' unopposed' : ': rival bid invalid';
+    const how = round[loser].status === 'pass' ? ' unopposed' : ': rival invalid';
     return { headline: `${name[winner]} wins${how}`, math, text: `${reasons.join(' ')} ${earns}` };
   }
   const gap = round[loser].bid - bid;
@@ -125,7 +125,7 @@ function sideReason(name, side, round) {
   const cost = RULES.costPerUnit * round.size;
   switch (side.status) {
     case 'valid': return '';
-    case 'pass': return `${name} passed${round.size > side.capacityLeft ? ` (${unitsLeft(side.capacityLeft)}, order needs ${round.size})` : ''}.`;
+    case 'pass': return `${name} passed${round.size > side.capacityLeft && cost < round.maxPrice ? ` (${unitsLeft(side.capacityLeft)}, order needs ${round.size})` : ''}.`;
     case 'not-above-cost': return `${name} bid ${side.bid}: invalid, must be above the cost of ${cost}.`;
     case 'above-ceiling': return `${name} bid ${side.bid}: invalid, over the ceiling of ${round.maxPrice}.`;
     case 'no-capacity': return `${name} bid ${side.bid}: invalid, ${unitsLeft(side.capacityLeft)}, order needs ${round.size}.`;

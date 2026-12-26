@@ -1,4 +1,4 @@
-// Seven deterministic bots. Each sees only the visible state; Zufall-fix also uses the seeded random().
+// Ten deterministic bots. Each sees only the visible state; Zufall-fix also uses the seeded random().
 export const builtInBots = [
   {
     id: 'sprint',
@@ -75,6 +75,55 @@ export const builtInBots = [
       return 3 * size + Math.ceil(room * (early ? 0.4 : 0.6));
     },
   },
+  {
+    id: 'konter',
+    name: 'Konter',
+    style: 'Undercuts: expects bids at 60% of the room and goes one lower',
+    bid({ size, maxPrice, capacityLeft }) {
+      const room = maxPrice - 3 * size;
+      if (size > capacityLeft || room < 7 * size) return null;
+      return 3 * size + Math.ceil(room * 0.6) - 1;
+    },
+  },
+  {
+    id: 'pendel',
+    name: 'Pendel',
+    style: 'Swings: cheap on one order, dear on the next',
+    bid({ size, maxPrice, capacityLeft, ordersLeft }) {
+      const room = maxPrice - 3 * size;
+      const cheap = ordersLeft % 2 === 0;
+      if (size > capacityLeft || room < size * (cheap ? 8 : 5)) return null;
+      return 3 * size + Math.ceil(room * (cheap ? 0.45 : 0.8));
+    },
+  },
+  {
+    id: 'kalkuel',
+    name: 'Kalkül',
+    style: 'Calculates: bids only if an order pays more than its units would later',
+    bid({ size, maxPrice, capacityLeft, ordersLeft }) {
+      if (size > capacityLeft) return null;
+      const later = worthLater[ordersLeft - 1];
+      const unitsAreWorth = later[capacityLeft] - later[capacityLeft - size];
+      const earns = Math.ceil((maxPrice - 3 * size) * 0.7);
+      return earns > unitsAreWorth ? 3 * size + earns : null;
+    },
+  },
 ];
+
+/** worthLater[orders][units]: the points Kalkül still expects, if it wins half of the orders it bids on. */
+const worthLater = [new Array(25).fill(0)];
+for (let orders = 1; orders <= 30; orders++) {
+  const later = worthLater[orders - 1];
+  worthLater.push(later.map((passing, units) => {
+    let total = 0;
+    for (let size = 1; size <= 5; size++) {
+      for (let maxPrice = 8; maxPrice <= 28; maxPrice++) {
+        const winning = size <= units ? Math.ceil((maxPrice - 3 * size) * 0.7) + later[units - size] : 0;
+        total += winning > passing ? (winning + passing) / 2 : passing;
+      }
+    }
+    return total / 105;
+  }));
+}
 
 export const findBuiltInBot = (id) => builtInBots.find((bot) => bot.id === id);

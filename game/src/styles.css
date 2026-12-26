@@ -1,4 +1,4 @@
-/* A dispatch desk: kraft board, white shipping labels, one red and one blue envelope. */
+/* A dispatch desk: kraft board, white shipping labels, one red and one blue envelope, a postage stamp for every bot. */
 :root {
   --kraft: #d3a972;
   --kraft-dark: #b98c52;
@@ -18,6 +18,7 @@ button, select, input, textarea { font: inherit; font-stretch: inherit; color: i
 button { border: 0; background: none; cursor: pointer; padding: 0; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
 select, input { border: 0; background: transparent; }
+select { field-sizing: content; }
 input[type=number] { appearance: textfield; }
 input::-webkit-inner-spin-button { display: none; }
 option { color: var(--ink); background: var(--label); font-size: 22px; }
@@ -26,14 +27,28 @@ h1, h2, h3 { font-weight: 700; line-height: 1; }
 .sideB { --side: var(--b); --deep: var(--b-deep); }
 .label { background: var(--label); border-radius: 6px; }
 
-header { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 20px; background: var(--ink); color: var(--label); }
-header h1 { font-size: 36px; }
+header { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 20px 8px; background: repeating-linear-gradient(-45deg, var(--a) 0 14px, var(--label) 14px 28px, var(--b) 28px 42px, var(--label) 42px 56px) bottom / 100% 8px no-repeat var(--ink); color: var(--label); }
+header h1 { font-size: 38px; display: flex; align-items: center; gap: 10px; }
+header svg { width: 56px; height: 38px; }
+header svg path { fill: none; stroke: var(--label); stroke-width: 2.4; stroke-linejoin: round; }
+header svg .back { fill: var(--side); }
 header nav { display: flex; gap: 4px; flex: 1; align-self: stretch; }
 header nav button { padding: 0 16px; font-size: 25px; }
 header nav button:hover { background: #3a2f26; }
 header nav [aria-current] { background: var(--kraft); color: var(--ink); }
-header p { font-size: 23px; font-weight: 700; line-height: 1.1; text-align: right; }
-main { padding: 12px 20px 20px; }
+header p { font-size: 22px; font-weight: 700; line-height: 1.05; text-align: right; }
+main { padding: 12px 20px 20px; overflow-x: clip; }
+
+/* postage stamps */
+.postage { --paper: var(--label); --field: var(--ink); --mark: var(--label); flex: none; display: block; aspect-ratio: 36 / 42; }
+.postage .paper { fill: var(--paper); }
+.postage .field { fill: var(--field); }
+.postage .ink { fill: var(--mark); }
+.postage .hole { fill: var(--field); font-size: 13px; font-weight: 700; }
+.postage .cut, .postage .line { fill: none; stroke: var(--mark); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.postage .cut { stroke: var(--field); stroke-width: 1.2; }
+.postage .thin { stroke-width: 1.7; }
+.postage .ring { fill: none; stroke: var(--mark); stroke-width: 1.7; }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .controls button, .setup button, .developer aside > section > button { background: var(--label); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 16px; font-size: 24px; white-space: nowrap; }
@@ -51,10 +66,14 @@ main { padding: 12px 20px 20px; }
 
 /* arena */
 .arena { display: grid; gap: 10px; }
-.setup { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 58px; padding: 0 12px 0 18px; font-size: 26px; }
-.setup input { width: 110px; font-size: 38px; font-weight: 700; border-bottom: 3px solid var(--ink); }
-.setup button { padding: 4px 14px; }
-.setup .hash b { font-size: 38px; margin-left: 6px; }
+.setup { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 58px; padding: 0 9px 0 18px; font-size: 26px; }
+.setup .controls { flex-wrap: nowrap; gap: 6px; }
+.setup input { width: 104px; font-size: 38px; font-weight: 700; border-bottom: 3px solid var(--ink); }
+.setup button { padding: 4px 11px; }
+.setup .primary { min-width: 92px; }
+.setup .hash { white-space: nowrap; }
+.setup .hash b { font-size: 38px; margin: 0 6px; }
+.setup .verified { font-size: 26px; }
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .player { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center; background: var(--side); color: #fff; border-radius: 6px; padding: 8px 18px; }
 .player .score { grid-row: span 2; font-size: 100px; font-weight: 700; line-height: .95; min-width: 118px; text-align: center; }
@@ -73,10 +92,13 @@ main { padding: 12px 20px 20px; }
 .flap { left: 0; right: 0; top: 40px; height: 110px; background: var(--deep); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
 .slip { left: 15%; right: 15%; top: 4px; bottom: 40px; background: var(--label); border-radius: 4px; box-shadow: 0 1px 6px #0005; display: flex; justify-content: center; align-items: baseline; gap: 12px; padding-top: 2px; }
 .slip strong { font-size: 158px; line-height: 1; color: var(--side); }
+.slip .long { font-size: 84px; line-height: 1.8; }
 .slip .passed { font-size: 112px; line-height: 1.4; color: var(--quiet); }
 .slip .invalid, .bidcard .invalid { text-decoration: line-through 8px; }
 .pocket { left: 0; right: 0; bottom: 0; height: 112px; background: var(--side); color: #fff; border-radius: 0 0 6px 6px; display: grid; align-content: center; justify-items: center; }
 .pocket b { font-size: 46px; line-height: 1.05; }
+.pocket { padding-right: 92px; }
+.pocket .postage { position: absolute; right: 12px; bottom: 9px; width: 80px; --field: var(--deep); }
 .pocket span { font-size: 26px; }
 .sealed .slip { display: none; }
 .sealed .flap { z-index: 1; top: 60px; height: 118px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -133,12 +155,13 @@ main { padding: 12px 20px 20px; }
 .which { font-size: 60px; font-weight: 400; display: flex; gap: 32px; line-height: 1; }
 .which span { margin-left: auto; }
 .bids { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.bidcard { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--side); color: #fff; border-radius: 6px; padding: 6px 26px 8px; }
-.bidcard select { font-size: 62px; font-weight: 700; margin-left: -4px; min-width: 0; }
+.bidcard { position: relative; display: grid; grid-template-columns: auto 1fr auto; column-gap: 18px; align-items: center; background: var(--side); color: #fff; border-radius: 6px; padding: 6px 26px 8px; }
+.bidcard .postage { width: 118px; --field: var(--deep); }
+.bidcard select { font-size: 62px; font-weight: 700; margin: 0 0 12px -4px; min-width: 0; align-self: end; justify-self: start; }
 .bidcard strong { font-size: 176px; line-height: .95; }
-.bidcard .passed { font-size: 104px; line-height: 1.6; }
+.bidcard .long { font-size: 82px; line-height: 2.04; }
 .bidcard span { grid-column: 1 / -1; font-size: 46px; line-height: 1.1; }
-.bidcard .stamp { position: absolute; left: 292px; right: auto; top: 14px; font-size: 44px; font-style: normal; line-height: 1.1; transform: rotate(-3deg); }
+.bidcard .stamp { position: absolute; left: 162px; right: auto; top: 18px; font-size: 44px; font-style: normal; line-height: 1.1; transform: rotate(-3deg); }
 .reason { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; background: var(--label); border-radius: 6px; padding: 2px 22px 6px; min-height: 176px; }
 .reason b { font-size: 76px; line-height: 1; color: var(--win); }
 .reason strong { font-size: 72px; white-space: nowrap; line-height: 1; color: var(--win); }
@@ -164,25 +187,30 @@ main { padding: 12px 20px 20px; }
 .titlebar p { flex: 1; font-size: 40px; white-space: nowrap; }
 .titlebar input { width: 74px; border-bottom: 3px solid var(--ink); font-size: 30px; font-weight: 700; }
 .wide { overflow-x: auto; }
-.standings { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 56px; line-height: 1; }
-.standings th, .standings td { padding: 6px 9px; text-align: right; border-bottom: 2px solid var(--rule); height: 74px; font-weight: 400; }
-.standings th:nth-child(2) { padding-left: 18px; text-align: left; font-weight: 700; white-space: nowrap; }
-.standings th:nth-child(2), .standings td:first-child, .standings th:first-child { padding-right: 0; }
-.standings thead th { font-size: 46px; height: 58px; border-bottom: 5px solid var(--ink); }
+.standings { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 50px; line-height: 1; }
+.standings th, .standings td { padding: 0 8px; text-align: right; border-bottom: 2px solid var(--rule); height: 54px; font-weight: 400; }
+.standings th:nth-child(3) { padding-left: 10px; text-align: left; font-weight: 700; white-space: nowrap; }
+.standings th:nth-child(3), .standings td:first-child, .standings th:first-child { padding-right: 0; }
+.standings .mark { width: 50px; padding: 0 0 0 10px; }
+.standings .postage { width: 42px; --paper: var(--ink); }
+.standings .leader .postage { --paper: var(--label); }
+.standings thead th { font-size: 42px; height: 50px; border-bottom: 5px solid var(--ink); }
 .standings .points { font-size: inherit; font-weight: 700; }
 .standings .leader { background: var(--ink); color: var(--label); }
-.standings th:nth-child(n+8), .standings td:nth-child(n+8) { width: 62px; padding: 0; text-align: center; border-left: 2px solid var(--rule); }
-.standings thead small { font-size: 26px; }
-.standings td button { width: 100%; height: 72px; }
+.standings th:nth-child(n+9), .standings td:nth-child(n+9) { font-size: 40px; width: 49px; padding: 0; text-align: center; border-left: 2px solid var(--rule); }
+.standings thead small { font-size: 22px; }
+.standings td button { width: 100%; height: 52px; }
 .standings td button:hover { text-decoration: underline; }
 .standings .ahead, .key .ahead { background: #14602f; color: #fff; font-weight: 700; }
 .standings .even, .key .even { background: #e6cda4; color: var(--ink); }
 .standings .behind, .key .behind { background: var(--label); color: var(--quiet); }
 .standings .self { background: var(--ink); }
-.key { font-size: 30px; margin: 10px 0 44px; }
+.key { font-size: 28px; margin: 8px 0 44px; }
 .key i { display: inline-block; width: 26px; height: 26px; border-radius: 4px; vertical-align: -4px; margin-left: 10px; }
 .styles { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; }
-.styles dt { font-weight: 700; }
+.styles dt { font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.styles dd { align-self: center; }
+.styles .postage { width: 40px; --paper: var(--ink); }
 .styles dd { margin: 0; }
 
 /* versions: X is the white row, Y the black one */
@@ -195,6 +223,8 @@ main { padding: 12px 20px 20px; }
 .versus th, .versus td { text-align: right; padding: 0 10px; height: 84px; font-weight: 400; }
 .versus th:first-child { padding-left: 18px; text-align: left; font-weight: 700; }
 .versus select { font-weight: 700; margin-left: -4px; }
+.versus .postage { display: inline-block; width: 62px; vertical-align: middle; margin-right: 12px; --paper: var(--ink); }
+.versus .Y .postage { --paper: var(--label); }
 .versus thead th { height: 54px; font-size: 38px; }
 .versus thead th:first-child { font-weight: 400; }
 .versus .average { font-size: 90px; line-height: 80px; font-weight: 700; }
@@ -249,10 +279,13 @@ main { padding: 12px 20px 20px; }
   .table { grid-template-columns: 1fr 1fr; height: auto; padding: 0; gap: 12px; }
   .table .order { grid-column: 1 / -1; order: -1; gap: 8px; }
   .envelope { min-height: 280px; }
+  header svg { width: 44px; height: 30px; }
+  .pocket { padding-right: 52px; }
+  .pocket .postage { right: 6px; width: 44px; }
   .slip strong { font-size: 110px; }
   .slip .passed { font-size: 60px; }
   .pocket { text-align: center; }
-  .pocket b { font-size: 34px; }
+  .pocket b { font-size: 28px; }
   .pocket span { font-size: 20px; }
   .envelope .stamp { top: auto; bottom: 112px; font-size: 28px; }
   .player .who { flex-wrap: wrap; }
@@ -264,18 +297,28 @@ main { padding: 12px 20px 20px; }
   .games { font-size: 18px; }
   .timeline .strip { grid-template-columns: repeat(60, 1fr); gap: 0; }
   .timeline .cell { font-size: 0; border-radius: 0; }
-  .bidcard { grid-template-columns: 1fr; }
+  .bidcard { grid-template-columns: auto 1fr auto; column-gap: 12px; }
+  .bidcard .postage { width: 64px; }
+  .bidcard select { font-size: 36px; margin-bottom: 0; align-self: center; }
+  .bidcard span { font-size: 26px; }
+  .bidcard .long { font-size: 48px; }
   .bidcard strong { font-size: 100px; }
-  .bidcard .stamp { left: auto; right: 20px; }
+  .bidcard .stamp { left: 100px; top: 4px; font-size: 24px; }
   .titlebar p { font-size: 26px; }
+  .setup .controls { flex-wrap: wrap; }
   .setup, .titlebar, .foot, .which, .plates, .reason { flex-wrap: wrap; height: auto; }
   .strip { grid-template-columns: repeat(10, 1fr); }
   .replay .strip .cell:nth-child(31) { margin-left: 0; }
   .versus { font-size: 26px; }
+  .versus .postage { width: 34px; margin-right: 8px; }
   .versus thead th { font-size: 22px; }
   .versus .average { font-size: 36px; }
   .versions .titlebar h2 { font-size: 40px; white-space: normal; }
   .standings { font-size: 24px; }
+  .standings th:nth-child(n+9), .standings td:nth-child(n+9) { font-size: 20px; min-width: 32px; }
+  .standings td button { height: 36px; }
+  .standings .postage { width: 28px; }
+  .standings .mark { width: auto; }
   .standings thead th { font-size: 20px; }
   .standings th, .standings td { padding: 6px; height: auto; }
   .reason b, .reason strong, .which { font-size: 40px; }

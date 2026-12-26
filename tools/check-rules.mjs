@@ -124,17 +124,34 @@ for (let seed = first; seed <= last; seed++) {
 for (const bad of ['', '{}', '[]', 'null', '{"format":"botarena-duel-log/1"}']) refuses(bad, JSON.stringify(bad));
 
 // The league table and the version comparison must add up to the duels they come from.
-const seeds = Array.from({ length: 10 }, (_, i) => first + i);
+const seeds = Array.from({ length: 20 }, (_, i) => first + i);
 const { table, pairs } = playRoundRobin(builtInBots, seeds);
-check(pairs.length === 21, 'every pair once');
+const others = builtInBots.length - 1;
+check(pairs.length === (builtInBots.length * others) / 2, 'every pair once');
+const inLeague = others * seeds.length;
 for (const row of table) {
-  check(row.duels === 60 && row.wins + row.draws + row.losses === 60 && row.leaguePoints === 3 * row.wins + row.draws, 'league row');
+  // Count the row again from duels in which this bot is always side A.
   let sum = 0;
-  for (const rival of builtInBots) if (rival !== row.bot) for (const seed of seeds) sum += playDuel(seed, row.bot, rival).score.A;
-  check(row.averageScore === sum / 60, 'average score');
+  const count = { A: 0, draw: 0, B: 0 };
+  for (const rival of builtInBots) {
+    if (rival === row.bot) continue;
+    const against = { A: 0, draw: 0, B: 0 };
+    for (const seed of seeds) {
+      const { score } = playDuel(seed, row.bot, rival);
+      sum += score.A;
+      against[score.A > score.B ? 'A' : score.A < score.B ? 'B' : 'draw']++;
+    }
+    for (const key of Object.keys(count)) count[key] += against[key];
+    const pair = pairs.find((p) => [p.botA, p.botB].includes(row.bot) && [p.botA, p.botB].includes(rival));
+    const [won, lost] = pair.botA === row.bot ? [pair.winsA, pair.winsB] : [pair.winsB, pair.winsA];
+    check(won === against.A && pair.draws === against.draw && lost === against.B, 'record against one rival');
+  }
+  check(row.duels === inLeague && row.wins === count.A && row.draws === count.draw && row.losses === count.B, 'league row');
+  check(row.leaguePoints === 3 * count.A + count.draw, 'league points');
+  check(row.averageScore === sum / inLeague, 'average score');
 }
 const [v1, v2] = [findBuiltInBot('taktik-v1'), findBuiltInBot('taktik-v2')];
-const rivals = ['sprint', 'kolibri', 'geduld'].map(findBuiltInBot);
+const rivals = ['konter', 'kolibri', 'geduld'].map(findBuiltInBot);
 const compared = compareVersions(v1, v2, rivals, seeds);
 let swing = 0;
 for (const c of compared.changedOrders) {
@@ -144,7 +161,7 @@ for (const c of compared.changedOrders) {
 }
 compared.byRival.forEach((pair, i) => {
   const sum = (bot) => seeds.reduce((total, seed) => total + playDuel(seed, bot, rivals[i]).score.A, 0);
-  check(pair.rival === rivals[i].id && pair.x.averageScore === sum(v1) / 10 && pair.y.averageScore === sum(v2) / 10, 'average against one rival');
+  check(pair.rival === rivals[i].id && pair.x.averageScore === sum(v1) / seeds.length && pair.y.averageScore === sum(v2) / seeds.length, 'average against one rival');
 });
 check(compared.y.scored - compared.x.scored === swing, 'changed orders account for the whole score difference');
 check(compareVersions(v1, v1, rivals, seeds).changedOrders.length === 0, 'a version equals itself');

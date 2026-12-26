@@ -28,6 +28,25 @@ double-click.) The app uses no library, no external font and no network request.
 - The same 30 orders are played twice with the seats swapped, each bot starting again with 24 units. The higher total wins;
   equal totals are a draw.
 
+## The bots
+
+Ten built-in bots, all deterministic, each with its own postage stamp in the app:
+
+| Bot | How it plays |
+|---|---|
+| Sprint | Volume: bids low on almost everything |
+| Marge | Margin: waits for good orders and asks nearly full price |
+| Taktik v1 | Adapts: the scarcer its capacity per order left, the pickier |
+| Taktik v2 | As v1, but asks more, and undercuts on the richest orders |
+| Zufall-fix | Seeded chance: any price from just above cost to the ceiling |
+| Kolibri | Small parcels: big ones only once it has capacity to spare |
+| Geduld | Patience: only bargains early, then the last 14 orders |
+| Konter | Undercuts: expects bids at 60% of the room and goes one lower |
+| Pendel | Swings: cheap on one order, dear on the next |
+| Kalkül | Calculates: bids only if an order pays more than its units would later |
+
+"Room" is the ceiling minus the cost: the most an order can earn.
+
 ## The screens
 
 | Screen | What it does |
@@ -71,7 +90,7 @@ you can compare two versions of your own bot on the Versions screen. Custom bots
 `Math.random` or network access, and an endless loop is stopped.
 
 **In the source:** add an object with `id`, `name`, `style` and `bid` to `game/src/built-in-bots.js`. It joins every list and
-the leaderboard.
+the leaderboard. Its stamp is one line of SVG in the `drawings` list of `game/src/screens.js`; without one it gets the braces that custom bots use.
 
 ## Determinism
 
@@ -82,7 +101,7 @@ same for every duel it opens before it shows "verified".
 
 ```sh
 node tools/check-rules.mjs 1 500   # a second referee checks every rule on seeds 1 to 500
-node tools/standings.mjs 10        # the leaderboard and version comparison as text
+node tools/standings.mjs 20        # the leaderboard and version comparison as text
 node tools/capture.mjs             # the four screenshots, from the running app in headless Edge
 ```
 

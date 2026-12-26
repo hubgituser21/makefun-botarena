@@ -3,7 +3,7 @@ import { builtInBots, findBuiltInBot } from './built-in-bots.js';
 import { runInWorker, runTask } from './bot-worker.js';
 import { exportDuelLog, importDuelLog } from './duel-log-json.js';
 import { playRoundRobin } from './round-robin.js';
-import { botName, screens } from './screens.js';
+import { botName, logo, screens } from './screens.js';
 
 const tabs = [['arena', 'Arena'], ['replay', 'Replay'], ['leaderboard', 'Leaderboard'], ['versions', 'Versions'], ['developer', 'Developer']];
 const lastStep = 60;
@@ -19,8 +19,8 @@ const state = {
   draft: stored.draft,
   tryRival: 'taktik-v1',
   notice: { kind: '', text: '' },
-  leagueSeeds: { from: 1, count: 10 },
-  versions: { X: 'taktik-v1', Y: 'taktik-v2', rivals: ['sprint', 'kolibri', 'geduld'], from: 1, count: 10 },
+  leagueSeeds: { from: 1, count: 20 },
+  versions: { X: 'taktik-v1', Y: 'taktik-v2', rivals: ['konter', 'kolibri', 'geduld'], from: 1, count: 20 },
 };
 let playTimer = 0;
 let latestRun = 0;
@@ -265,7 +265,7 @@ function render() {
   const { id, dataset } = document.activeElement ?? {};
   const focused = id ? `#${id}` : dataset?.action ? `[data-action="${dataset.action}"]${['step', 'view', 'side', 'slot'].filter((key) => dataset[key]).map((key) => `[data-${key}="${dataset[key]}"]`).join('')}` : null;
   const scrolled = [...app.querySelectorAll('.scroll, .changes ol')].map((box) => box.scrollTop);
-  app.innerHTML = `<header><h1>BotArena</h1>
+  app.innerHTML = `<header><h1>${logo}BotArena</h1>
     <nav>${tabs.map(([view, text], i) => `<button data-action="tab" data-view="${view}" title="Key ${i + 1}"${state.view === view ? ' aria-current="page"' : ''}>${text}</button>`).join('')}</nav>
     <p>SAME SEED. SAME DUEL.<br>EVERY LOSS EXPLAINED.</p></header>
     <main>${screens[state.view](state)}</main>`;
